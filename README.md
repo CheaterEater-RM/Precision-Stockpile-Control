@@ -148,8 +148,7 @@ are left out, and the import is skipped for any of these mods you still have ena
 Storage Sorting is **not** supported — it's about *which* items a stockpile accepts (HP, quality,
 rot), not limits, so there's nothing for PSC to import.
 
-Save compatibility: PSC is safe to add to or remove from an in-progress save. Added, it does nothing
-until you set a limit. Removed, limited items simply become "allowed" (unlimited) again.
+Save compatibility: added mid-save, PSC does nothing until you set a policy. Removal loses PSC limits and routes and can produce one-time missing-component errors. The source-derived save audit and its validation limits are in the Garden; no removal playtest is implied.
 
 ## Development Status
 
@@ -157,6 +156,10 @@ Released (v1.0). All features described above are live: per-item limits and refi
 groups, batch fill/empty, routes, the four storage modes, stockpile alarms, the on-map overlay,
 fine-grained priority, per-cell spread, and one-way import from other limit mods. Bug reports and
 suggestions are welcome.
+
+## Documentation
+
+Design, compatibility research, historical reports and unclaimed work: Metis' Garden, note `design-psc` (`garden/design/psc/design-psc.md`).
 
 ## Credits
 
