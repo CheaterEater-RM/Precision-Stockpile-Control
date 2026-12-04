@@ -174,10 +174,10 @@ namespace PrecisionStockpileControl
             if (sourceIsTarget)
             {
                 // Over-cap own contents read as misplaced so vanilla drains the excess (D16/DESIGN §8).
-                // TryGetDrainExcess covers both per-def (count > cap) and the group case (group sum over
-                // the shared cap, with ONLY the single deterministic drain member flagged, so a group
-                // can never N-fold double-drain).
-                if (hasLimit && data.TryGetDrainExcess(t.def, unit, out int drainExcess))
+                // TryGetDrainExcess covers per-def (count > cap) and the group case (group sum over the shared
+                // cap: only the drain member flagged, and for a Stacks group only its smallest stack, so a
+                // group can never N-fold double-drain).
+                if (hasLimit && data.TryGetDrainExcess(t, unit, out int drainExcess))
                 {
                     reason = "overCapDrain";
                     if (PscLog.Enabled) LogReject(t, unit, reason,

@@ -582,9 +582,8 @@ namespace PrecisionStockpileControl
                 int memberItems = GetCount(def, unit);
                 if (g.countMode == PscGroupCountMode.Stacks)
                 {
-                    // `over` is in CELLS; evict enough items to free `over` of the chosen member's cells.
-                    // Without per-stack sizes, remove `over` average-cell amounts (ceil), clamped to the
-                    // member's total. Slightly over-drains fragmented cells, but converges each recompute.
+                    // `over` is in CELLS. This average-cell amount is no longer the drain: the sites ask the Thing
+                    // overload, which drains the smallest whole stack (IsDrainStack). Kept as the over-cap gate.
                     int memberCells = GetPhysicalStackCount(def, unit);
                     if (memberCells <= 0) return false;
                     int drainCells = Mathf.Min(over, memberCells);
@@ -603,6 +602,39 @@ namespace PrecisionStockpileControl
             if (n <= lim.Upper.Value) return false;
             excess = n - lim.Upper.Value;
             return true;
+        }
+
+        // Thing-aware drain answer: the one call admission, the haul-count clamp and the freeze exemption make,
+        // so they cannot disagree. Same as the def-level answer, except a Stacks-mode group over its cap: then
+        // only the drain member's smallest stack drains, so a trip frees a whole cell.
+        public bool TryGetDrainExcess(Thing t, PscHaulUnit unit, out int excess)
+        {
+            excess = 0;
+            if (t == null || !TryGetDrainExcess(t.def, unit, out int defExcess)) return false;   // cap gate: no scan within cap
+            if (!defToGroup.TryGetValue(t.def, out var g) || g.countMode != PscGroupCountMode.Stacks)
+            {
+                excess = defExcess;
+                return true;
+            }
+            if (!IsDrainStack(t, unit.HeldThings)) return false;
+            excess = t.stackCount;
+            return true;
+        }
+
+        // The stacks-group drain rule, pure over the held stacks so headless tests reach it: of the drain
+        // member's stacks only the smallest drains; equal sizes go to the lower thingIDNumber. Scans the unit,
+        // so callers reach it only while the group is over its cap.
+        public static bool IsDrainStack(Thing t, IEnumerable<Thing> held)
+        {
+            if (held == null) return false;
+            Thing pick = null;
+            foreach (var s in held)
+            {
+                if (s == null || s.def != t.def) continue;
+                if (pick == null || s.stackCount < pick.stackCount
+                    || (s.stackCount == pick.stackCount && s.thingIDNumber < pick.thingIDNumber)) pick = s;
+            }
+            return pick == t;
         }
 
         // The single deterministic drain member, tie-broken by the lower shortHash so admission and the

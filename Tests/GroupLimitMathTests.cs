@@ -1,10 +1,83 @@
+using System.Collections.Generic;
 using NUnit.Framework;
+using RimWorld;
+using Verse;
 
 namespace PrecisionStockpileControl.Tests
 {
     [TestFixture]
     public sealed class GroupLimitMathTests
     {
+        // A unit with only its held stacks: the drain rule reads HeldThings and nothing else from a unit.
+        private sealed class FakeSlotGroup : ISlotGroup
+        {
+            public FakeSlotGroup(IEnumerable<Thing> held) { HeldThings = held; }
+            public StorageSettings Settings => null;
+            public IEnumerable<Thing> HeldThings { get; }
+            public StorageGroup StorageGroup => null;
+            public List<IntVec3> CellsList => null;
+            public string GroupingLabel => null;
+            public int GroupingOrder => 0;
+        }
+
+        [Test]
+        public void StacksGroupOverCap_OnlySmallestStackOfDrainMemberDrains()
+        {
+            var a = TestDefs.Thing("PSC_TestSmallA", stackLimit: 75, shortHash: 10);
+            var b = TestDefs.Thing("PSC_TestSmallB", stackLimit: 75, shortHash: 2);
+            var h = new StorageDataHarness();
+            h.AddGroup(PscGroupCountMode.Stacks, upper: 2, lower: null, a, b);
+            h.SetCount(a, items: 76, physicalStacks: 2);   // stacks of 75 and 1
+            h.SetCount(b, items: 5, physicalStacks: 1);    // one stack of 5
+            var big = TestDefs.ItemOf(a, 75);
+            var one = TestDefs.ItemOf(a, 1);
+            var bStack = TestDefs.ItemOf(b, 5);
+            var unit = new PscHaulUnit(new FakeSlotGroup(new[] { big, one, bStack }));
+
+            Assert.That(h.Data.TryGetDrainExcess(one, unit, out int excess), Is.True);
+            Assert.That(excess, Is.EqualTo(1));
+            Assert.That(h.Data.TryGetDrainExcess(big, unit, out _), Is.False);
+            Assert.That(h.Data.TryGetDrainExcess(bStack, unit, out _), Is.False);
+        }
+
+        [Test]
+        public void StacksGroupOverCap_EqualSmallestStacksTieToLowerThingId()
+        {
+            var a = TestDefs.Thing("PSC_TestTieStackA", stackLimit: 75, shortHash: 10);
+            var b = TestDefs.Thing("PSC_TestTieStackB", stackLimit: 75, shortHash: 2);
+            var h = new StorageDataHarness();
+            h.AddGroup(PscGroupCountMode.Stacks, upper: 2, lower: null, a, b);
+            h.SetCount(a, items: 6, physicalStacks: 2);    // two stacks of 3
+            h.SetCount(b, items: 5, physicalStacks: 1);
+            var later = TestDefs.ItemOf(a, 3);
+            later.thingIDNumber = 9;
+            var earlier = TestDefs.ItemOf(a, 3);
+            earlier.thingIDNumber = 4;
+            var unit = new PscHaulUnit(new FakeSlotGroup(new[] { later, earlier, TestDefs.ItemOf(b, 5) }));
+
+            Assert.That(h.Data.TryGetDrainExcess(earlier, unit, out int excess), Is.True);
+            Assert.That(excess, Is.EqualTo(3));
+            Assert.That(h.Data.TryGetDrainExcess(later, unit, out _), Is.False);
+        }
+
+        [Test]
+        public void ItemsGroupOverCap_EveryStackOfDrainMemberKeepsDefLevelExcess()
+        {
+            var a = TestDefs.Thing("PSC_TestItemsStackA", stackLimit: 75, shortHash: 10);
+            var b = TestDefs.Thing("PSC_TestItemsStackB", stackLimit: 75, shortHash: 2);
+            var h = new StorageDataHarness();
+            h.AddGroup(PscGroupCountMode.Items, upper: 100, lower: null, a, b);
+            h.SetCount(a, items: 80, physicalStacks: 2);   // stacks of 40 and 40
+            h.SetCount(b, items: 50, physicalStacks: 1);
+            var first = TestDefs.ItemOf(a, 40);
+            var second = TestDefs.ItemOf(a, 40);
+            var unit = new PscHaulUnit(new FakeSlotGroup(new[] { first, second, TestDefs.ItemOf(b, 50) }));
+
+            Assert.That(h.Data.TryGetDrainExcess(first, unit, out int excessFirst), Is.True);
+            Assert.That(excessFirst, Is.EqualTo(30));
+            Assert.That(h.Data.TryGetDrainExcess(second, unit, out int excessSecond), Is.True);
+            Assert.That(excessSecond, Is.EqualTo(30));
+        }
         [Test]
         public void GroupAwareItemRoom_UngroupedUsesPhysicalOrEffectiveCount()
         {

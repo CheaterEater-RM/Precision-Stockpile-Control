@@ -47,7 +47,7 @@ namespace PrecisionStockpileControl.Tests
 
             RepoPaths.AssertInOrder(src,
                 "if (sourceIsTarget)",
-                "data.TryGetDrainExcess(t.def, unit, out int drainExcess)",
+                "data.TryGetDrainExcess(t, unit, out int drainExcess)",
                 "reason = \"overCapDrain\"",
                 "return true;",
                 "return false;                            // own contents otherwise always valid (D16)");

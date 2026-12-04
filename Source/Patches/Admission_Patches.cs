@@ -211,11 +211,10 @@ namespace PrecisionStockpileControl
             // misplaced and this trip is draining it. Compute the excess once; reads the cached count, no
             // scan. srcExcess <= 0 means the source is within cap (a normal haul-out), so neither the
             // drain clamp nor the batch-empty exemption below engages.
-            // Group-aware via TryGetDrainExcess: per-def gives count-over-cap; a group gives the single
-            // deterministic drain member's clamped excess (and 0 for every other member, so only the one
-            // chosen member's drain trip is clamped — no N-fold over-drain).
+            // Group-aware via TryGetDrainExcess: per-def gives count-over-cap; a group gives the drain member's
+            // smallest stack (its whole size) and 0 for every other stack, so only that one stack's trip is clamped.
             int srcExcess = 0;
-            if (sourceHasLimit) sourceData.TryGetDrainExcess(t.def, sourceUnit, out srcExcess);
+            if (sourceHasLimit) sourceData.TryGetDrainExcess(t, sourceUnit, out srcExcess);
 
             // Drain clamp: clamp an over-cap drain to exactly the excess so a single hauler lands the
             // source on its cap rather than overshooting below it (which could otherwise re-trigger refill
