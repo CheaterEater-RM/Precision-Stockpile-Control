@@ -130,6 +130,7 @@
   <!-- Storage tab button -->
   <PSC_ButtonLabel>Stockpile Control</PSC_ButtonLabel>
   <PSC_ButtonTip>Open Precision Stockpile Control for this storage.</PSC_ButtonTip>
+  <PSC_LimitMarkerTip>Click to edit. Drag down the list to copy this limit, scaled to each item's stack size. Shift-drag to copy the exact count instead.</PSC_LimitMarkerTip>
 
   <!-- Control window -->
   <PSC_WindowTitle>Precision Stockpile Control</PSC_WindowTitle>

@@ -108,7 +108,7 @@ namespace PrecisionStockpileControl
                     if (group != null) { OpenGroupEditor(PscUiContext.Settings, PscUiContext.Unit, group); e.Use(); return; }
                     if (hasPerDef)
                     {
-                        PscFilterPaint.Begin(0, PscUiContext.Settings, PscUiContext.Unit, tDef, limit, e.mousePosition);
+                        PscFilterPaint.Begin(0, PscUiContext.Settings, PscUiContext.Unit, tDef, limit, e.mousePosition, e.shift);
                         e.Use();
                         return;
                     }
@@ -174,6 +174,7 @@ namespace PrecisionStockpileControl
                     var lim = data.GetLimit(tDef);
                     PscFilterRow.DrawLimitLabel(iconRect, __state, lh,
                         PscUiWidgets.CompactLimit(lim, tDef), PscUiWidgets.FullLimit(lim, tDef));
+                    TooltipHandler.TipRegion(iconRect, "PSC_LimitMarkerTip".Translate());   // per-def marker only; groups use the group editor
                 }
                 PscUiWidgets.DrawLimitMarker(iconRect);
             }

@@ -20,6 +20,7 @@ namespace PrecisionStockpileControl
         private static Vector2 startPos;
         private static bool dragged;
         private static bool changedAny;
+        private static bool shiftExact;        // Shift held on the MouseDown: copy the exact count, not the stack ratio
         private static bool ownedCheckboxActive;
         private static Rect ownedCheckboxRect;
         private static readonly HashSet<ThingDef> applied = new HashSet<ThingDef>();
@@ -72,7 +73,7 @@ namespace PrecisionStockpileControl
             ClearOwnedCheckbox();
         }
 
-        public static void Begin(int mouseButton, StorageSettings s, PscHaulUnit u, ThingDef def, PscDefLimit limit, Vector2 mousePos)
+        public static void Begin(int mouseButton, StorageSettings s, PscHaulUnit u, ThingDef def, PscDefLimit limit, Vector2 mousePos, bool shift)
         {
             if (active) Finish(); // clean slate: reap any state stranded by a tab closed mid-drag
             active = true;
@@ -80,6 +81,7 @@ namespace PrecisionStockpileControl
             settings = s;
             unit = u;
             startDef = def;
+            shiftExact = shift;
             captured = (limit != null && !limit.IsDefault) ? limit.Clone() : null;
             int sourceStack = Mathf.Max(1, def?.stackLimit ?? 1);
             capturedLowerStacks = captured != null && captured.Lower.HasValue ? captured.Lower.Value / (float)sourceStack : (float?)null;
@@ -134,9 +136,10 @@ namespace PrecisionStockpileControl
                 && Mathf.Abs(rect.height - ownedCheckboxRect.height) < 0.5f;
         }
 
+        // A Shift drag copies the captured limit's exact counts to every row; a plain drag scales it by stack size.
         private static PscDefLimit LimitFor(ThingDef def)
         {
-            if (def == startDef) return captured.Clone();
+            if (def == startDef || shiftExact) return captured.Clone();
             int stack = Mathf.Max(1, def?.stackLimit ?? 1);
             int? lower = capturedLowerStacks.HasValue
                 ? Mathf.Max(0, Mathf.RoundToInt(capturedLowerStacks.Value * stack))
@@ -161,6 +164,7 @@ namespace PrecisionStockpileControl
             capturedUpperStacks = null;
             dragged = false;
             changedAny = false;
+            shiftExact = false;
             applied.Clear();
         }
     }
