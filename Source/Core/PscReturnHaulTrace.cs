@@ -103,7 +103,7 @@ namespace PrecisionStockpileControl
         private static string Describe(PscHaulUnit u)
         {
             var s = u.Settings;
-            return $"{u.Label ?? u.UniqueLoadID} (band {s.Priority}, rank {PscOrder.RankWithinBand(s)})";
+            return $"{u.Label ?? "storage"} [{u.UniqueLoadID}] (band {s.Priority}, rank {PscOrder.RankWithinBand(s)})";
         }
     }
 }
