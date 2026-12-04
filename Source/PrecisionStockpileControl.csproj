@@ -37,6 +37,10 @@
       <HintPath>$(RimWorldDir)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Waylith">
+      <HintPath>$(RimWorldDir)\Waylith.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityStubs">
       <HintPath>$(RimWorldDir)\UnityStubs.dll</HintPath>
       <Private>false</Private>
