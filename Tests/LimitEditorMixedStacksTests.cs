@@ -26,5 +26,16 @@ namespace PrecisionStockpileControl.Tests
 
             Assert.That(sliderMax, Is.EqualTo(4 * 75));
         }
+
+        [Test]
+        public void MixedItemsPreviewShowsBareValueWithoutFirstMemberStackCount()
+        {
+            var small = TestDefs.Thing("PSC_TestPreviewSmall", stackLimit: 1);
+            var big = TestDefs.Thing("PSC_TestPreviewBig", stackLimit: 75);
+            var target = PscLimitEditorTarget.FromDefs(new[] { small, big });
+            var editor = new PscLimitEditor { stacksMode = false, lowerVal = 10, upperVal = 20 };
+
+            Assert.That(editor.PreviewString(target), Is.EqualTo("10 - 20"));
+        }
     }
 }

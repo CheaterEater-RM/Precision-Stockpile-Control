@@ -285,9 +285,12 @@ namespace PrecisionStockpileControl
             return "PSC_SliderHintItem".Translate(target.StackLimit.ToString());
         }
 
-        private static string FormatItemsPreview(int value, PscLimitEditorTarget target)
+        // A per-item mixed selection has no single stack to count by, so items show the bare value. The pooled
+        // (group) preview keeps its existing stack count.
+        private string FormatItemsPreview(int value, PscLimitEditorTarget target)
         {
-            return target.HasStackContext ? PscUiWidgets.FormatItemsStacks(value, target.StackLimit) : value.ToString();
+            bool singleStack = target.HasStackContext && (pooled || !target.mixedStackLimits);
+            return singleStack ? PscUiWidgets.FormatItemsStacks(value, target.StackLimit) : value.ToString();
         }
 
         // "N stacks" — occupied stacks (cells) for a group. For a uniform-stack pooled group, also show the
