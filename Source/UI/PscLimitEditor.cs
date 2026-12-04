@@ -13,7 +13,6 @@ namespace PrecisionStockpileControl
         public bool mixedStackLimits;
 
         public bool HasStackContext => exactDef != null || sharedStackLimit.HasValue || firstStackLimit.HasValue;
-        public bool ItemsModeAllowed => !mixedStackLimits;
         public int StackLimit => exactDef != null ? Mathf.Max(1, exactDef.stackLimit) : Mathf.Max(1, sharedStackLimit ?? firstStackLimit ?? 1);
 
         public static PscLimitEditorTarget FromDefs(System.Collections.Generic.IEnumerable<ThingDef> defs)
@@ -45,6 +44,7 @@ namespace PrecisionStockpileControl
     public class PscLimitEditor
     {
         private const int GenericItemMax = 5000;
+        private static readonly PscLimitEditorTarget NoStackBasis = new PscLimitEditorTarget();
 
         public bool stacksMode = true;
         // Pooled mode (limit groups): the limit is a single RAW item total spanning several defs, so
@@ -80,34 +80,13 @@ namespace PrecisionStockpileControl
             }
             else
             {
-                if (!target.ItemsModeAllowed && !stacksMode)
-                {
-                    ConvertItemsToStacks(target);
-                    stacksMode = true;
-                }
-
                 Rect modeRect = list.GetRect(Text.LineHeight);
                 Rect modeLabel = modeRect.LeftHalf().Rounded();
                 Rect modeButton = modeRect.RightHalf().Rounded();
                 Widgets.Label(modeLabel, "PSC_Mode".Translate());
-                bool prevEnabled = GUI.enabled;
-                GUI.enabled = prevEnabled && target.ItemsModeAllowed;
                 if (Widgets.ButtonText(modeButton, (stacksMode ? "PSC_ModeStacks" : "PSC_ModeItems").Translate()))
-                {
                     ToggleMode(target);
-                }
-                GUI.enabled = prevEnabled;
-                if (target.ItemsModeAllowed)
-                    TooltipHandler.TipRegion(modeButton, "PSC_CountByTip".Translate());
-                if (!target.ItemsModeAllowed)
-                {
-                    TooltipHandler.TipRegion(modeButton, "PSC_ItemsModeMixedStacksTip".Translate());
-                    Text.Font = GameFont.Tiny;
-                    GUI.color = PscUiTheme.NoteText;
-                    list.Label("PSC_ItemsModeMixedStacksTip".Translate());
-                    GUI.color = Color.white;
-                    Text.Font = GameFont.Small;
-                }
+                TooltipHandler.TipRegion(modeButton, "PSC_CountByTip".Translate());
             }
 
             int sliderMax = SliderMax(unit, target);
@@ -199,7 +178,9 @@ namespace PrecisionStockpileControl
             DrawNullableField(lowerField, ref lowerVal, ref lowerBuf, 0, sliderMax);
             DrawNullableField(upperField, ref upperVal, ref upperBuf, 1, sliderMax);
 
-            if (PscLimitSlider.Draw(sliderRect, sliderMax, target, stacksMode, ref lowerVal, ref upperVal)) SyncBuffers();
+            // Mixed items: no single stack to tick or snap to, so the slider gets no stack basis (a plain range).
+            var sliderTarget = !pooled && !stacksMode && target.mixedStackLimits ? NoStackBasis : target;
+            if (PscLimitSlider.Draw(sliderRect, sliderMax, sliderTarget, stacksMode, ref lowerVal, ref upperVal)) SyncBuffers();
             ClampValues(sliderMax);
             SyncBuffers();
 
@@ -231,11 +212,8 @@ namespace PrecisionStockpileControl
 
         private void ToggleMode(PscLimitEditorTarget target)
         {
-            // Non-pooled mixed disables items mode (the button is greyed), so it never reaches here; the
-            // guard is defensive. Pooled always allows the toggle.
-            if (!pooled && !target.ItemsModeAllowed) return;
-            // Convert the value only when there is a SINGLE stack factor (uniform members). A mixed pooled
-            // group has no single factor, so the toggle just reinterprets the number in the new unit.
+            // Convert the value only when there is a SINGLE stack factor (uniform members). A mixed selection
+            // has no single factor, so the toggle just reinterprets the number in the new unit.
             if (target.HasStackContext && !target.mixedStackLimits)
             {
                 int stack = target.StackLimit;
@@ -280,6 +258,7 @@ namespace PrecisionStockpileControl
             // matches stacks mode instead of comb-striding a 0-5000 range).
             if (pooled) return stacksMode ? Mathf.Max(1, slots) : Mathf.Max(1, slots * target.maxStackLimit);
             if (stacksMode) return Mathf.Max(1, slots);
+            if (target.mixedStackLimits) return Mathf.Max(1, slots * target.maxStackLimit);   // items for a mixed selection: the largest member's capacity
             if (target.HasStackContext) return Mathf.Max(1, slots * target.StackLimit);
             return GenericItemMax;
         }
@@ -298,7 +277,7 @@ namespace PrecisionStockpileControl
         private string SliderHint(PscLimitEditorTarget target)
         {
             if (pooled) return (stacksMode ? "PSC_SliderHintGroupStacks" : "PSC_SliderHintGroup").Translate();
-            if (target.mixedStackLimits) return "PSC_SliderHintMixedStacks".Translate();
+            if (target.mixedStackLimits) return (stacksMode ? "PSC_SliderHintMixedStacks" : "PSC_SliderHintMixedItems").Translate();
             if (!target.HasStackContext)
             {
                 return "PSC_SliderHintGlobal".Translate();

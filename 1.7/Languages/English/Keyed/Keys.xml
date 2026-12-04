@@ -156,8 +156,8 @@
   <PSC_Preview>Will set: {0}</PSC_Preview>
   <PSC_SliderHintGlobal>Leave an end blank for: always refill / fill to maximum.</PSC_SliderHintGlobal>
   <PSC_SliderHintItem>Leave an end blank for: always refill / fill to maximum. Ticks mark stacks of {0}.</PSC_SliderHintItem>
-  <PSC_SliderHintMixedStacks>Leave an end blank for: always refill / fill to maximum. "Items" is off: this selection has mixed stack sizes.</PSC_SliderHintMixedStacks>
-  <PSC_ItemsModeMixedStacksTip>Can't count by items here — the selection mixes different stack sizes. Count by stacks instead.</PSC_ItemsModeMixedStacksTip>
+  <PSC_SliderHintMixedStacks>Leave an end blank for: always refill / fill to maximum. Each item type gets this many of its own stacks.</PSC_SliderHintMixedStacks>
+  <PSC_SliderHintMixedItems>Leave an end blank for: always refill / fill to maximum. Each selected item type gets this many items.</PSC_SliderHintMixedItems>
   <PSC_SoftCapNote>Pawns respect each maximum when hauling. Items spawned straight into storage (for example a workbench standing in the zone) can still exceed it.</PSC_SoftCapNote>
   <PSC_ApplyToSearch>Apply to search</PSC_ApplyToSearch>
   <PSC_RemoveFromSearch>Clear search limits</PSC_RemoveFromSearch>
