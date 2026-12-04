@@ -8,7 +8,7 @@
     <li>1.7</li>
   </supportedVersions>
   <description>Take control of your storages with limits, feeder links, batch fills and empties, alarms, toggles and many more options.</description>
-  <modVersion>1.02</modVersion>
+  <modVersion>1.03</modVersion>
   <url>https://github.com/CheaterEater-RM/Precision-Stockpile-Control</url>
 
   <modDependencies>
