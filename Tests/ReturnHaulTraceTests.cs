@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using RimWorld;
 
 namespace PrecisionStockpileControl.Tests
 {
@@ -26,6 +27,17 @@ namespace PrecisionStockpileControl.Tests
         {
             PscReturnHaulTrace.Record(Trip("A", "B"), 5, now: 1000);
             Assert.That(PscReturnHaulTrace.Record(Trip("B", "A"), 3, now: 1000 + 2500), Is.False);
+        }
+
+        [Test]
+        public void NoLeavingReasonNamesOutrankOnlyWhenDestinationOutranks()
+        {
+            Assert.That(PscReturnHaulTrace.KeyDecision(StoragePriority.Preferred, 100, StoragePriority.Normal, 200),
+                Does.StartWith("destination outranks"));
+            Assert.That(PscReturnHaulTrace.KeyDecision(StoragePriority.Normal, 100, StoragePriority.Normal, 100),
+                Does.StartWith("opportunistic extra; destination does not outrank"));
+            Assert.That(PscReturnHaulTrace.KeyDecision(StoragePriority.Normal, 300, StoragePriority.Normal, 100),
+                Does.StartWith("opportunistic extra; destination does not outrank"));
         }
 
         [Test]

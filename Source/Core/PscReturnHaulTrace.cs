@@ -47,7 +47,9 @@ namespace PrecisionStockpileControl
                 DstId = dst.UniqueLoadID,
                 SrcDesc = Describe(src),
                 DstDesc = Describe(dst),
-                Decision = reasons.Count > 0 ? string.Join("; ", reasons) : "destination outranks",
+                Decision = reasons.Count > 0 ? string.Join("; ", reasons)
+                    : KeyDecision(dst.Settings.Priority, PscOrder.RankWithinBand(dst.Settings),
+                        src.Settings.Priority, PscOrder.RankWithinBand(src.Settings)),
             };
         }
 
@@ -84,6 +86,16 @@ namespace PrecisionStockpileControl
         }
 
         public static void ClearAll() => trips.Clear();
+
+        // No leaving reason applied: the trip is a plain store choice only when the destination outranks the source.
+        // Otherwise the item was scooped as an opportunistic extra from a storage the destination does not beat.
+        public static string KeyDecision(StoragePriority dstBand, int dstRank, StoragePriority srcBand, int srcRank)
+        {
+            string keys = $"source band {srcBand} rank {srcRank}, destination band {dstBand} rank {dstRank}";
+            return PscOrder.CompareKey(dstBand, dstRank, srcBand, srcRank) < 0
+                ? "destination outranks (" + keys + ")"
+                : "opportunistic extra; destination does not outrank (" + keys + ")";
+        }
 
         private static string Key(int mapId, string defName, string srcId, string dstId)
             => mapId + "|" + defName + "|" + srcId + "|" + dstId;
