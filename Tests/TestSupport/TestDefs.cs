@@ -1,6 +1,6 @@
 using System;
 using System.Reflection;
-using System.Runtime.Serialization;
+using System.Runtime.CompilerServices;
 using RimWorld;
 using Verse;
 
@@ -12,7 +12,7 @@ namespace PrecisionStockpileControl.Tests
 
         public static ThingDef Thing(string defName, int stackLimit = 75, ushort? shortHash = null)
         {
-            var def = (ThingDef)FormatterServices.GetUninitializedObject(typeof(ThingDef));
+            var def = (ThingDef)RuntimeHelpers.GetUninitializedObject(typeof(ThingDef));
             SetField(typeof(Def), def, "defName", defName);
             SetField(typeof(ThingDef), def, "stackLimit", stackLimit);
             SetShortHash(def, shortHash ?? nextShortHash++);
@@ -23,7 +23,7 @@ namespace PrecisionStockpileControl.Tests
         // stackCount). Built with GetUninitializedObject so no Verse/Unity ctor or static init runs.
         public static Verse.Thing ItemOf(ThingDef def, int stackCount)
         {
-            var t = (Verse.Thing)FormatterServices.GetUninitializedObject(typeof(Verse.Thing));
+            var t = (Verse.Thing)RuntimeHelpers.GetUninitializedObject(typeof(Verse.Thing));
             t.def = def;
             t.stackCount = stackCount;
             return t;
@@ -33,7 +33,7 @@ namespace PrecisionStockpileControl.Tests
         // HardReject tests (HardReject looks up its data via PscStorageDataStore.TryGet(target) and never
         // calls a method on target on the paths we exercise). No ctor/filter is needed.
         public static StorageSettings StorageKey()
-            => (StorageSettings)FormatterServices.GetUninitializedObject(typeof(StorageSettings));
+            => (StorageSettings)RuntimeHelpers.GetUninitializedObject(typeof(StorageSettings));
 
         private static void SetField(Type type, object target, string name, object value)
         {
