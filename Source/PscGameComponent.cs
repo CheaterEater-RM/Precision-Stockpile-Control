@@ -15,6 +15,7 @@ namespace PrecisionStockpileControl
             PscMigration.ClearPending();
             PscFeederHaulContext.ClearAll();   // routes are keyed by live Things; never inherit a prior session's
             PscCarriedSourceTracker.ClearAll();   // bulk-hauler carried-item provenance; runtime-only, same lifecycle
+            PscReturnHaulTrace.ClearAll();        // dev return-haul trace; runtime-only, same lifecycle
             PscHaulUnit.ClearIdCache();        // id cache is keyed by live group objects; same lifecycle
         }
 

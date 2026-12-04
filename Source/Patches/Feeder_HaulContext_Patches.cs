@@ -43,6 +43,25 @@ namespace PrecisionStockpileControl
         }
     }
 
+    // Dev trace (debugLogging only). The prefix captures the source while the item is still in it; the postfix
+    // records the trip once the pickup really happened. With logging off the prefix is one bool read.
+    [HarmonyPatch(typeof(Pawn_CarryTracker), nameof(Pawn_CarryTracker.TryStartCarry),
+        new[] { typeof(Thing), typeof(int), typeof(bool) })]
+    public static class Pawn_CarryTracker_TryStartCarry_ReturnHaulPatch
+    {
+        public static void Prefix(Pawn_CarryTracker __instance, Thing item, out PscReturnHaulTrace.Pickup __state)
+        {
+            __state = null;
+            if (!PscLog.Enabled || PscStorageDataStore.IsEmpty) return;
+            __state = PscReturnHaulTrace.Capture(__instance.pawn, item);
+        }
+
+        public static void Postfix(PscReturnHaulTrace.Pickup __state, int __result)
+        {
+            if (__state != null && __result > 0) PscReturnHaulTrace.Record(__state, __result, Find.TickManager?.TicksGame ?? 0);
+        }
+    }
+
     [HarmonyPatch(typeof(Thing), nameof(Thing.SpawnSetup))]
     public static class Thing_SpawnSetup_FeederContextPatch
     {
